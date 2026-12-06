@@ -3500,7 +3500,7 @@ func (a *API) retryDAGRun(ctx context.Context, dagName, dagRunID, retryDagRunID,
 		RetryPath:           retryPath,
 		TriggerActor:        triggerActorFromContext(ctx),
 	})
-	if err := libraryRetryTarget(ctx, &spec, prepared); err != nil {
+	if err := a.libraryRetryTarget(ctx, &spec, prepared); err != nil {
 		return retryDAGRunResult{}, err
 	}
 	spec.Env = append(spec.Env, a.managedOpenCodeEnv(ctx, prepared)...)
