@@ -2950,7 +2950,8 @@ func (a *API) projectNextRun(ctx context.Context, dag *ir.DAG) *time.Time {
 // another one due at the same time keeps from starting under the DAG's
 // default runtime profile. dagName names the stored DAG whose profile applies.
 func (a *API) scheduleFires(ctx context.Context, dagName string, dag *ir.DAG) (*[]api.UpcomingRun, *[]api.ScheduleCoincidence) {
-	if dag == nil || len(dag.Schedule) == 0 {
+	// Library DAGs are not scheduled, whatever their schedule says.
+	if dag == nil || len(dag.Schedule) == 0 || inLibraryScope(ctx) {
 		return nil, nil
 	}
 	location := time.Local
@@ -3088,6 +3089,10 @@ func fireZoneLabel(fire time.Time) string {
 }
 
 func (a *API) nextRunProjection(ctx context.Context) func(*ir.DAG, time.Time) time.Time {
+	if inLibraryScope(ctx) {
+		// Library DAGs are not scheduled, whatever their schedule says.
+		return func(*ir.DAG, time.Time) time.Time { return time.Time{} }
+	}
 	location := time.Local
 	if a.config != nil && a.config.Core.Location != nil {
 		location = a.config.Core.Location
